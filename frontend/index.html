@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LogLens — Incident Log Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">LogLens</div>
+        <nav class="nav" id="sidebar-nav">
+          <button type="button" class="nav-btn active" data-view="analyze">Analyze</button>
+          <button type="button" class="nav-btn" data-view="history">History</button>
+          <button type="button" class="nav-btn" data-view="samples">Sample Incidents</button>
+          <button type="button" class="nav-btn" data-view="evaluation">Evaluation</button>
+          <button type="button" class="nav-btn" data-view="settings">Settings</button>
+        </nav>
+        <div class="sidebar-footer" id="sidebar-runtime">On-Call SRE Triage</div>
+      </aside>
+
+      <div class="main-col">
+        <header class="topbar">
+          <div class="breadcrumb" id="topbar-title">LogLens / Analyze</div>
+          <button type="button" id="theme-toggle" class="btn-outline">Dark Mode</button>
+        </header>
+
+        <main class="content">
+          <section id="view-analyze" class="view active">
+            <div class="split-grid">
+              <div class="card">
+                <h1 class="card-title">Incident Log Analyzer</h1>
+
+                <label class="field">
+                  <span class="label">Load sample incident (generated data)</span>
+                  <select id="sample-select" class="input">
+                    <option value="">Select a planted sample incident...</option>
+                  </select>
+                </label>
+
+                <label class="field">
+                  <span class="label">Raw logs</span>
+                  <textarea
+                    id="logs-input"
+                    rows="12"
+                    class="input mono"
+                    placeholder="Paste nginx, Python traceback, or PostgreSQL logs..."
+                  ></textarea>
+                </label>
+
+                <div class="upload-row">
+                  <span id="file-info" class="muted">Upload .log or .txt (max 5 MB)</span>
+                  <input type="file" id="file-input" accept=".log,.txt" hidden />
+                  <button type="button" id="upload-btn" class="btn-outline">Upload .log file</button>
+                </div>
+
+                <div class="controls-grid">
+                  <label class="field">
+                    <span class="label">Service</span>
+                    <input type="text" id="service-input" class="input mono" value="payments-api" />
+                  </label>
+                  <label class="field">
+                    <span class="label">Time window</span>
+                    <select id="window-select" class="input">
+                      <option value="15m">Last 15 min</option>
+                      <option value="1h" selected>Last 1 hour</option>
+                      <option value="6h">Last 6 hours</option>
+                      <option value="24h">Last 24 hours</option>
+                      <option value="all">All</option>
+                    </select>
+                  </label>
+                  <label class="field">
+                    <span class="label">Top-N</span>
+                    <input type="number" id="topn-input" class="input mono" value="15" min="1" max="50" />
+                  </label>
+                </div>
+
+                <div class="actions-row">
+                  <button type="button" id="analyze-btn" class="btn-primary">Analyze incident</button>
+                  <button type="button" id="condense-btn" class="btn-outline">Condense only</button>
+                </div>
+              </div>
+
+              <div class="card" id="result-container">
+                <h2 class="card-title">Incident Log Analyzer: Result</h2>
+                <p class="muted" id="result-empty">
+                  Paste logs, upload a .log file, or choose one of the 8 sample incidents to begin analysis.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <section id="view-history" class="view">
+            <h1 class="page-title">Analysis History</h1>
+            <div class="toolbar">
+              <input type="text" id="history-search" class="input" placeholder="Search service or hypothesis..." />
+              <select id="history-status" class="input">
+                <option value="ALL">All statuses</option>
+                <option value="GROUNDED">GROUNDED</option>
+                <option value="REVIEW_REQUIRED">REVIEW_REQUIRED</option>
+              </select>
+              <select id="history-sort" class="input">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="reduction_desc">Highest reduction</option>
+              </select>
+            </div>
+            <div id="history-table-wrap" class="card"></div>
+          </section>
+
+          <section id="view-samples" class="view">
+            <h1 class="page-title">Sample Incidents (Generated Benchmark Data)</h1>
+            <div id="samples-grid" class="samples-grid"></div>
+          </section>
+
+          <section id="view-evaluation" class="view">
+            <h1 class="page-title">Benchmark Evaluation (X, Y, Z)</h1>
+            <div id="evaluation-wrap" class="card"></div>
+          </section>
+
+          <section id="view-settings" class="view">
+            <h1 class="page-title">Settings</h1>
+            <div class="card settings-card">
+              <label class="field">
+                <span class="label">Backend API_BASE URL</span>
+                <input
+                  type="url"
+                  id="api-base-input"
+                  class="input mono"
+                  placeholder="http://127.0.0.1:8000"
+                />
+              </label>
+              <button type="button" id="save-settings-btn" class="btn-primary">Save API_BASE</button>
+              <div id="health-box" class="health-box"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>

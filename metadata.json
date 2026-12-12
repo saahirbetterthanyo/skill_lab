@@ -1,0 +1,6 @@
+{
+  "name": "LogLens",
+  "description": "AI-Powered Incident Log Analyzer for On-Call Engineers with log pre-processing, token compression measurement, rule-based grounding validation, and benchmark evaluation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

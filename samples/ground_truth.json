@@ -1,0 +1,156 @@
+{
+  "generated": true,
+  "seed_base": 1000,
+  "incidents": [
+    {
+      "id": "inc-01-db-pool",
+      "title": "DB Connection Pool Exhausted",
+      "filename": "inc-01-db-pool.log",
+      "service": "payments-api",
+      "is_synthetic_sample": true,
+      "line_count": 4790,
+      "size_bytes": 685234,
+      "root_cause_label": "DB connection pool exhausted",
+      "description": "Database connection pool reached active=50/50 and PostgreSQL ran out of connection slots, causing checkout timeouts and nginx 504 gateway timeouts.",
+      "keywords": [
+        "connection pool",
+        "pool exhausted",
+        "poolerror",
+        "max_connections",
+        "connection slots"
+      ]
+    },
+    {
+      "id": "inc-02-slow-query",
+      "title": "Slow Query After Deploy",
+      "filename": "inc-02-slow-query.log",
+      "service": "orders-api",
+      "is_synthetic_sample": true,
+      "line_count": 5161,
+      "size_bytes": 742979,
+      "root_cause_label": "Slow query after a deploy",
+      "description": "Deploy v2.14.0 introduced an unindexed sequential scan on order_events, causing statement timeouts and nginx 504 responses.",
+      "keywords": [
+        "slow query",
+        "seq scan",
+        "missing",
+        "index",
+        "v2.14.0",
+        "statement timeout",
+        "order_events"
+      ]
+    },
+    {
+      "id": "inc-03-db-network",
+      "title": "Short Network Interruption to DB",
+      "filename": "inc-03-db-network.log",
+      "service": "payments-api",
+      "is_synthetic_sample": true,
+      "line_count": 4220,
+      "size_bytes": 611947,
+      "root_cause_label": "Short network interruption to the DB",
+      "description": "Transient TCP connection resets and No route to host errors to db-primary (10.42.8.14:5432) dropped DB connections and triggered 502 Bad Gateway errors.",
+      "keywords": [
+        "network",
+        "no route to host",
+        "connection reset",
+        "unreachable",
+        "server closed the connection"
+      ]
+    },
+    {
+      "id": "inc-04-memory-oom",
+      "title": "Memory Leak Leading to OOM Kill",
+      "filename": "inc-04-memory-oom.log",
+      "service": "billing-worker",
+      "is_synthetic_sample": true,
+      "line_count": 4673,
+      "size_bytes": 708765,
+      "root_cause_label": "Memory leak leading to OOM kill",
+      "description": "Unbounded InvoicePDFCache heap growth led to Python MemoryError and container OOMKilled (exit code 137), causing nginx 502 connection refused errors.",
+      "keywords": [
+        "memory leak",
+        "oom",
+        "out of memory",
+        "oomkilled",
+        "memoryerror",
+        "pdf_cache",
+        "unbounded"
+      ]
+    },
+    {
+      "id": "inc-05-tls-expired",
+      "title": "Expired TLS Certificate on Upstream",
+      "filename": "inc-05-tls-expired.log",
+      "service": "checkout-api",
+      "is_synthetic_sample": true,
+      "line_count": 3918,
+      "size_bytes": 565740,
+      "root_cause_label": "Expired TLS certificate on an upstream",
+      "description": "Upstream fraud-engine.internal TLS certificate expired, failing SSL handshakes with CERTIFICATE_VERIFY_FAILED and breaking checkout authorizations with 502s.",
+      "keywords": [
+        "expired",
+        "certificate",
+        "tls",
+        "ssl",
+        "certificate_verify_failed"
+      ]
+    },
+    {
+      "id": "inc-06-redis-stampede",
+      "title": "Redis Outage Causing DB Stampede",
+      "filename": "inc-06-redis-stampede.log",
+      "service": "catalog-api",
+      "is_synthetic_sample": true,
+      "line_count": 6550,
+      "size_bytes": 925090,
+      "root_cause_label": "Redis cache outage causing a DB stampede",
+      "description": "Redis primary refused connections on port 6379, forcing all catalog traffic onto PostgreSQL and triggering a database stampede with statement timeouts and 504s.",
+      "keywords": [
+        "redis",
+        "cache outage",
+        "stampede",
+        "6379",
+        "connection refused"
+      ]
+    },
+    {
+      "id": "inc-07-bad-config",
+      "title": "Bad Config in Deploy (Missing Env Var)",
+      "filename": "inc-07-bad-config.log",
+      "service": "auth-api",
+      "is_synthetic_sample": true,
+      "line_count": 4131,
+      "size_bytes": 543345,
+      "root_cause_label": "Bad config in a deploy (missing env var)",
+      "description": "Release v3.8.1 failed on boot due to missing JWT_SIGNING_SECRET environment variable (KeyError), leaving upstream workers down with nginx 502s.",
+      "keywords": [
+        "jwt_signing_secret",
+        "missing",
+        "env",
+        "environment variable",
+        "config",
+        "keyerror"
+      ]
+    },
+    {
+      "id": "inc-08-disk-full",
+      "title": "Disk Full on Log / DB Volume",
+      "filename": "inc-08-disk-full.log",
+      "service": "ledger-api",
+      "is_synthetic_sample": true,
+      "line_count": 4427,
+      "size_bytes": 624993,
+      "root_cause_label": "Disk full on a log or DB volume",
+      "description": "PostgreSQL WAL volume and /var/log/ledger reached 100% disk utilization (Errno 28: No space left on device), halting commits and returning 503 errors.",
+      "keywords": [
+        "disk full",
+        "no space left",
+        "errno 28",
+        "pg_wal",
+        "storage",
+        "space"
+      ]
+    }
+  ]
+}
