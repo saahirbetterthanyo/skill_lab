@@ -18,6 +18,29 @@ function parseProvider(raw: string | undefined): "gemini" | "anthropic" {
   return val === "anthropic" ? "anthropic" : "gemini";
 }
 
+const MIN_SAFE_INPUT_BYTES = 5 * 1024 * 1024;
+const DEFAULT_MAX_INPUT_BYTES = 10 * 1024 * 1024;
+
+function parseMaxInputBytes(raw: string | undefined): number {
+  const parsed = Number.parseInt(raw ?? "", 10);
+  if (!Number.isFinite(parsed) || parsed < MIN_SAFE_INPUT_BYTES) {
+    return DEFAULT_MAX_INPUT_BYTES;
+  }
+  return parsed;
+}
+
+function parseModelName(
+  raw: string | undefined,
+  provider: "gemini" | "anthropic",
+  fallback: string
+): string {
+  const candidate = (raw ?? "").trim();
+  if (!candidate) return fallback;
+  const pattern =
+    provider === "anthropic" ? /^claude-[a-z0-9._-]+$/i : /^gemini-[a-z0-9._-]+$/i;
+  return pattern.test(candidate) ? candidate : fallback;
+}
+
 export function loadConfig(): AppConfig {
   const llmProvider = parseProvider(process.env.LLM_PROVIDER);
   const defaultModel =
@@ -39,14 +62,11 @@ export function loadConfig(): AppConfig {
 
   return {
     llmProvider,
-    modelName: (process.env.MODEL_NAME ?? defaultModel).trim() || defaultModel,
+    modelName: parseModelName(process.env.MODEL_NAME, llmProvider, defaultModel),
     geminiApiKey: (process.env.GEMINI_API_KEY ?? "").trim(),
     anthropicApiKey: (process.env.ANTHROPIC_API_KEY ?? "").trim(),
     allowedOrigins: Array.from(new Set(allowedOrigins)),
-    maxInputBytes: Math.max(
-      1024,
-      Number.parseInt(process.env.MAX_INPUT_BYTES ?? "5242880", 10) || 5242880
-    ),
+    maxInputBytes: parseMaxInputBytes(process.env.MAX_INPUT_BYTES),
     rateLimitPerMinute: Math.max(
       1,
       Number.parseInt(process.env.RATE_LIMIT ?? "30", 10) || 30

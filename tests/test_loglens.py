@@ -116,7 +116,9 @@ def test_service_filter_matching_nothing_and_narrow_window() -> None:
 
 
 def test_oversize_input_and_wrong_file_type() -> None:
-    oversized = "a" * (5 * 1024 * 1024 + 1024)
+    from backend.main import settings
+
+    oversized = "a" * (settings.max_input_bytes + 1024)
     res_big = client.post("/api/preprocess", json={"logs": oversized, "service": "all"})
     assert res_big.status_code == 413
 

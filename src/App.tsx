@@ -290,8 +290,12 @@ export default function App() {
       e.target.value = "";
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      notify("File exceeds the 5 MB size limit.", "error");
+    const maxBytes = health?.max_input_bytes ?? 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      notify(
+        `File exceeds the ${(maxBytes / (1024 * 1024)).toFixed(0)} MB size limit.`,
+        "error"
+      );
       e.target.value = "";
       return;
     }
@@ -536,7 +540,14 @@ export default function App() {
                         {uploadedFile.name} ({formatBytes(uploadedFile.size)})
                       </span>
                     ) : (
-                      <span>Upload a .log or .txt file (max 5 MB)</span>
+                      <span>
+                        Upload a .log or .txt file (max{" "}
+                        {Math.round(
+                          (health?.max_input_bytes ?? 10 * 1024 * 1024) /
+                            (1024 * 1024)
+                        )}{" "}
+                        MB)
+                      </span>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">

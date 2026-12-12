@@ -88,10 +88,15 @@ app.use((req, res, next) => {
 const apiLimiter = createRateLimiter(config.rateLimitPerMinute);
 app.use("/api/", apiLimiter);
 
+function formatLimitMb(bytes: number): string {
+  const mb = bytes / (1024 * 1024);
+  return Number.isInteger(mb) ? `${mb} MB` : `${mb.toFixed(1)} MB`;
+}
+
 app.use(
   "/api/",
   express.json({
-    limit: config.maxInputBytes + 65536,
+    limit: Math.ceil(config.maxInputBytes * 1.5) + 131072,
   })
 );
 
@@ -109,9 +114,9 @@ app.use(
       (err as { type?: string }).type === "entity.too.large"
     ) {
       res.status(413).json({
-        error: `Input exceeds maximum allowed size of ${Math.round(
-          config.maxInputBytes / (1024 * 1024)
-        )} MB.`,
+        error: `Input exceeds maximum allowed size of ${formatLimitMb(
+          config.maxInputBytes
+        )}.`,
       });
       return;
     }
@@ -265,9 +270,7 @@ app.post("/api/analyze", async (req, res) => {
   const rawBytes = Buffer.byteLength(parsed.data.logs, "utf-8");
   if (rawBytes > config.maxInputBytes) {
     res.status(413).json({
-      error: `Log payload exceeds ${Math.round(
-        config.maxInputBytes / (1024 * 1024)
-      )} MB limit.`,
+      error: `Log payload exceeds ${formatLimitMb(config.maxInputBytes)} limit.`,
     });
     return;
   }
@@ -292,9 +295,9 @@ app.post("/api/analyze/upload", (req, res) => {
         uploadErr.code === "LIMIT_FILE_SIZE"
       ) {
         res.status(413).json({
-          error: `Uploaded file exceeds ${Math.round(
-            config.maxInputBytes / (1024 * 1024)
-          )} MB limit.`,
+          error: `Uploaded file exceeds ${formatLimitMb(
+            config.maxInputBytes
+          )} limit.`,
         });
         return;
       }
